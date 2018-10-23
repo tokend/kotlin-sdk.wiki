@@ -40,3 +40,18 @@ const val USER_AGENT = "TokenD app/1.0"
 
 val api = TokendApi(ROOT_URL, requestSigner, tfaCallback, userAgent = USER_AGENT)
 ```
+
+
+## ProGuard rules for Android
+For correct ProGuard minification add following lines to your project's `proguard-rules.pro`:
+```proguard
+-dontwarn com.squareup.**
+-dontwarn okio.**
+-dontnote retrofit2.Platform
+-dontwarn retrofit2.Platform$Java8
+-dontwarn java.lang.**
+-dontwarn javax.lang.**
+-dontwarn javax.annotation.**
+-keep class com.google.gson.** { *; }
+-keepclassmembers enum * { *; }
+```
