@@ -71,20 +71,20 @@ val operation = SimplePaymentOpV2(
         subject = "Sample payment subject",
         feeData = PaymentFeeDataV2(
                 sourceFee = FeeDataV2(
-                        fixedFee = networkParams.amountToPrecised(
+                        fixedFee = netParams.amountToPrecised(
                                 senderFee.fixed
                         ),
-                        maxPaymentFee = networkParams.amountToPrecised(
+                        maxPaymentFee = netParams.amountToPrecised(
                                 senderFee.total
                         ),
                         feeAsset = senderFee.asset,
                         ext = FeeDataV2.FeeDataV2Ext.EmptyVersion()
                 ),
                 destinationFee = FeeDataV2(
-                        fixedFee = networkParams.amountToPrecised(
+                        fixedFee = netParams.amountToPrecised(
                                 recipientFee.fixed
                         ),
-                        maxPaymentFee = networkParams.amountToPrecised(
+                        maxPaymentFee = netParams.amountToPrecised(
                                 recipientFee.total
                         ),
                         feeAsset = recipientFee.asset,
