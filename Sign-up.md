@@ -1,4 +1,4 @@
-**If you are not familiar with the sign up process in TokenD it is recommended to read a [guide from the Knowledge base](https://tokend.gitbook.io/knowledge-base/technical-details/guides/sign_up)**
+**If you are not familiar with the sign up process in TokenD it is recommended to read a [guide from the Knowledge base](https://tokend.gitbook.io/knowledge-base/guides/sign_up)**
 
 ***
 
