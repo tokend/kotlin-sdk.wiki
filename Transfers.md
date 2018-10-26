@@ -58,7 +58,7 @@ val netParams = api
 // or with get balance details one:
 // https://tokend.gitlab.io/docs/?http#get-account-by-id
 // https://tokend.gitlab.io/docs/?http#get-account-balances-details
-val sourceBalanceId = getBalanceForAsseT(asset)
+val sourceBalanceId = getBalanceForAsset(asset)
 
 // User can choose to pay recipient's fee
 val payRecipientFee = isPayingRecipientFee()
