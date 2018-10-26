@@ -5,7 +5,7 @@ Once you got `NeedTfaException` with factor type `PASSWORD` in your `TfaCallback
 val otpGenerator = PasswordTfaOtpGenerator()
 val otp = otpGenerator.generate(tfaException, email, usersPassword)
 ```
-Behind the hood `PasswordTfaOtpGenerator` does following:
+Under the hood `PasswordTfaOtpGenerator` does following:
 * Gets key derivation salt and encrypted secret seed from given TFA exception
 * Derives encryption key using user's credentials and the derivation salt
 * Decrypts secret seed using derived key
