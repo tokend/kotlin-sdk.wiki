@@ -9,9 +9,9 @@ val api = TokendApi(ROOT_URL, tfaCallback = getTfaCallback())
 ```
 Then you have to create `KeyStorage` instance based on wallets API and request wallet info:
 ```kotlin
-val keyStorage = KeyStorage(api.wallets)
+val keyServer = KeyServer(api.wallets)
 try {
-    val walletInfo = keyStorage.getWalletInfo(email, password)
+    val walletInfo = keyServer.getWalletInfo(email, password)
 } catch (e1: EmailNotVerifiedException) {
     // Email is not verified
 } catch (e2: InvalidCredentialsException) {
