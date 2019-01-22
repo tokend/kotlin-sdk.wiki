@@ -13,7 +13,7 @@ val email = walletInfo.email
 val newPassword = "123456".toCharArray()
 
 // Create new wallet
-val (newWallet, newAccount) = KeyStorage.createWallet(
+val (newWallet, newAccount) = KeyServer.createWallet(
         email,
         newPassword,
         walletInfo.loginParams
@@ -21,33 +21,33 @@ val (newWallet, newAccount) = KeyStorage.createWallet(
 
 // Get network params for transaction
 val netParams = signedApi
-                .general
-                .getSystemInfo()
-                .execute()
-                .get()
-                .toNetworkParams()
+        .general
+        .getSystemInfo()
+        .execute()
+        .get()
+        .toNetworkParams()
 
 // Get account signers list
 val signers = signedApi
-                .accounts
-                .getSigners(walletInfo.accountId)
-                .execute()
-                .get()
+        .accounts
+        .getSigners(walletInfo.accountId)
+        .execute()
+        .get()
 
 // Create transaction for signers update
-val transaction = KeyStorage.createSignersUpdateTransaction(
-                networkParams = netParams,
-                originalAccountId = walletInfo.accountId,
-                currentAccount = currentAccount,
-                signers = signers,
-                newAccount = newAccount
+val transaction = KeyServer.createSignersUpdateTransaction(
+        networkParams = netParams,
+        originalAccountId = walletInfo.accountId,
+        currentAccount = currentAccount,
+        signers = signers,
+        newAccount = newAccount
 )
 
 // Add transaction as a wallet relation
 newWallet.addTransactionRelation(transaction)
 
 // Update wallet by recovery wallet ID
-KeyStorage(signedApi.wallets).updateWallet(walletInfo.walletIdHex, newWallet)
+KeyServer(signedApi.wallets).updateWallet(walletInfo.walletIdHex, newWallet)
 ```
 
 ## Recovery
@@ -55,22 +55,18 @@ KeyStorage(signedApi.wallets).updateWallet(walletInfo.walletIdHex, newWallet)
 Recovery process is simply a password change, but you have to create an account from the recovery seed and get wallet info in a special way:
 
 ```kotlin
-val email = "ole@mailinator.com"
-val recoverySeed = "SDPRAYTCZ4BI4DQZQB3XJ6KROL5GVMRLICEXFNW7VCYUHMLAEAYVS3AC".toCharArray()
-val newPassword = "123456".toCharArray()
-
 // Create account from recovery seed
 val currentAccount = Account.fromSecretSeed(recoverySeed)
 
 // Create signed API and KeyStorage instances
 val signedApi = getSignedApi(currentAccount)
-val keyStorage = KeyStorage(signedApi.wallets)
+val keyServer = KeyServer(signedApi.wallets)
 
 // Get recovery wallet info.
 // Use recovery seed as a password and set `isRecovery` flag to true
-val walletInfo = keyStorage.getWalletInfo(
-        login = email, 
-        password = recoverySeed, 
+val walletInfo = keyServer.getWalletInfo(
+        login = email,
+        password = recoverySeed,
         isRecovery = true
 )
 
