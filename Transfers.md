@@ -105,6 +105,6 @@ val transaction =
 transaction.addSignature(account)
 
 // Submit the transaction
-api.transactions.submit(transaction.getEnvelope().toBase64()).execute()
+api.transactions.submit(transaction).execute()
 ```
 >__Important notice:__ as for all operations that contains amounts for `PaymentV2` operation amounts are converted from a usual format to the network format using `networkParams.amountToPrecised()` 
