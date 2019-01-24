@@ -41,6 +41,11 @@ const val USER_AGENT = "TokenD app/1.0"
 val api = TokendApi(ROOT_URL, requestSigner, tfaCallback, userAgent = USER_AGENT)
 ```
 
+## Logging
+HTTP logging is enabled by default and can be disabled:
+```kotlin
+val api = TokendApi(ROOT_URL, requestSigner, tfaCallback, withLogs = false)
+```
 
 ## ProGuard rules for Android
 For correct ProGuard minification add following lines to your project's `proguard-rules.pro`:
