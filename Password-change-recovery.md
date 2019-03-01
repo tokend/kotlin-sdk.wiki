@@ -6,48 +6,43 @@
 
 As soon as password change can be performed only during an active session i.e. after [signing in](https://github.com/tokend/kotlin-sdk/wiki/Sign-in) it is expected that you already have user's wallet info and active account (keypair).
 
-In order to change password you have to create a new wallet, extend it with the transaction for account signers update and submit this wallet by existing wallet ID:
+In order to change password a new wallet must be created and extended with the transaction for account signers update. The easiest way to do this is to use `updateWalletPassword` method of the `KeyServer`:
 
 ```kotlin
 val email = walletInfo.email
 val newPassword = "123456".toCharArray()
 
-// Create new wallet
-val (newWallet, newAccount) = KeyServer.createWallet(
-        email,
-        newPassword,
-        walletInfo.loginParams
-)
-
 // Get network params for transaction
-val netParams = signedApi
+val netParams = api
         .general
         .getSystemInfo()
         .execute()
         .get()
         .toNetworkParams()
 
-// Get account signers list
-val signers = signedApi
-        .accounts
-        .getSigners(walletInfo.accountId)
+// Instantiate KeyServer from signed API
+val signedKeyServer = KeyServer(signedApi.wallets)
+
+// Perform wallet update
+val newWalletInfo = signedKeyServer.updateWalletPassword(
+        // Current wallet info obtained from 'getWalletInfo' method.
+        currentWalletInfo = walletInfo,
+        // Current account instantiated from wallet info secret seed.
+        currentAccount = account,
+        // New account, must be different from the current one.
+        // You can just use 'Account.random()'.
+        newAccount = newAccount,
+        // New password.
+        newPassword = newPassword,
+        // KeyValue API request is required to create signers-updating transaction.
+        keyValueApi = apiProvider.getApi().v3.keyValue,
+        // Signers API request is required to create signers-updating transaction.
+        signersApi = apiProvider.getApi().v3.signers,
+        // Network params are required to create signers-updating transaction
+        networkParams = netParams
+)
         .execute()
         .get()
-
-// Create transaction for signers update
-val transaction = KeyServer.createSignersUpdateTransaction(
-        networkParams = netParams,
-        originalAccountId = walletInfo.accountId,
-        currentAccount = currentAccount,
-        signers = signers,
-        newAccount = newAccount
-)
-
-// Add transaction as a wallet relation
-newWallet.addTransactionRelation(transaction)
-
-// Update wallet by recovery wallet ID
-KeyServer(signedApi.wallets).updateWallet(walletInfo.walletIdHex, newWallet)
 ```
 
 ## Recovery
@@ -60,17 +55,19 @@ val currentAccount = Account.fromSecretSeed(recoverySeed)
 
 // Create signed API and KeyStorage instances
 val signedApi = getSignedApi(currentAccount)
-val keyServer = KeyServer(signedApi.wallets)
+val signedKeyServer = KeyServer(signedApi.wallets)
 
 // Get recovery wallet info.
 // Use recovery seed as a password and set `isRecovery` flag to true
-val walletInfo = keyServer.getWalletInfo(
+val walletInfo = signedKeyServer.getWalletInfo(
         login = email,
         password = recoverySeed,
         isRecovery = true
 )
+        .execute()
+        .get()
 
-// Now you can perform password change 
-// using created API and KeyStorage instances
-// and obtained wallet info
+// Now you can perform password change as described above
+// using created API and KeyServer instances,
+// obtained wallet info and recovery account.
 ```
