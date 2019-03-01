@@ -7,8 +7,16 @@
 Technically transfer recipient is defined by the account ID. However for better usability in your client app you can ask user to enter recipient's email and then get the account ID under the hood:
 
 ```kotlin
-val email = "ole@mailinator.com"
-val accountId = signedApi.accounts.getAccountIdByEmail(email).execute.get()
+val email = "recipient@mail.com"
+val accountId = signedApi.identities.get(
+        IdentitiesPageParams(email)
+)
+        .execute()
+        .get()
+        .items
+        .firstOrNull() 
+        ?.address
+        ?: throw IllegalArgumentException("There is no user with such email")
 ```
 
 ## Fees
@@ -16,33 +24,31 @@ To perform a transfer you have to load sender's (outgoing) and recipient's (inco
 
 ```kotlin
 val accountId = walletInfo.accountId
-val senderFee = signedApi.fees.getByType(
-                FeeType.PAYMENT_FEE.value,
-                FeeParams(
-                        asset,
-                        accountId,
-                        amount,
-                        PaymentFeeType.OUTGOING.value
-                )
+val senderFee = signedApi.v3.fees.getCalculatedFee(
+        accountId,
+        FeeCalculationParams(
+                asset,
+                FeeType.PAYMENT_FEE,
+                PaymentFeeType.OUTGOING,
+                amount
+        )
 ).execute().get()
 
-
-val recipientAccountId = getRecipientAccountId()
-val recipientFee = signedApi.fees.getByType(
-                FeeType.PAYMENT_FEE.value,
-                FeeParams(
-                        asset,
-                        accountId,
-                        amount,
-                        PaymentFeeType.INCOMING.value
-                )
+val recipientAccountId = getRecipientAccountId() // Entered by user or obtained by email.
+val recipientFee = signedApi.v3.fees.getCalculatedFee(
+        recipientAccountId,
+        FeeCalculationParams(
+                asset,
+                FeeType.PAYMENT_FEE,
+                PaymentFeeType.INCOMING,
+                amount
+        )
 ).execute().get()
 ```
-> __Important notice:__ Sender's fee is not necessarily paid in the transferring asset. For example, for transferring 10 bananas (BNN) you may be charged for 1 dollar (USD). Keep it in mind if you want to implement client-side amount validation.
 
 ## Transaction
 
-To submit a transfer you have to send a transaction with [`PaymentV2` operation](https://tokend.gitbook.io/knowledge-base/technical-details/operations/payment):
+To submit a transfer you have to send a transaction with [`Payment` operation](https://tokend.gitbook.io/knowledge-base/technical-details/operations/payment):
 
 ```kotlin
 // Get network params for transaction
@@ -64,41 +70,39 @@ val sourceBalanceId = getBalanceForAsset(asset)
 val payRecipientFee = isPayingRecipientFee()
 
 // Compose an operation
-val operation = SimplePaymentOpV2(
+val operation = SimplePaymentOp(
         sourceBalanceId = sourceBalanceId,
         destAccountId = recipientAccountId,
         amount = netParams.amountToPrecised(amount),
         subject = "Sample payment subject",
-        feeData = PaymentFeeDataV2(
-                sourceFee = FeeDataV2(
-                        fixedFee = netParams.amountToPrecised(
+        feeData = PaymentFeeData(
+                sourceFee = Fee(
+                        fixed = netParams.amountToPrecised(
                                 senderFee.fixed
                         ),
-                        maxPaymentFee = netParams.amountToPrecised(
-                                senderFee.total
+                        percent = netParams.amountToPrecised(
+                                senderFee.percent
                         ),
-                        feeAsset = senderFee.asset,
-                        ext = FeeDataV2.FeeDataV2Ext.EmptyVersion()
+                        ext = Fee.FeeExt.EmptyVersion()
                 ),
-                destinationFee = FeeDataV2(
-                        fixedFee = netParams.amountToPrecised(
+                destinationFee = Fee(
+                        fixed = netParams.amountToPrecised(
                                 recipientFee.fixed
                         ),
-                        maxPaymentFee = netParams.amountToPrecised(
-                                recipientFee.total
+                        percent = netParams.amountToPrecised(
+                                recipientFee.percent
                         ),
-                        feeAsset = recipientFee.asset,
-                        ext = FeeDataV2.FeeDataV2Ext.EmptyVersion()
+                        ext = Fee.FeeExt.EmptyVersion()
                 ),
                 sourcePaysForDest = payRecipientFee,
-                ext = PaymentFeeDataV2.PaymentFeeDataV2Ext.EmptyVersion()
+                ext = PaymentFeeData.PaymentFeeDataExt.EmptyVersion()
         )
 )
 
 // Create a transaction
 val transaction =
         TransactionBuilder(networkParams, walletInfo.accountId)
-                .addOperation(Operation.OperationBody.PaymentV2(operation))
+                .addOperation(Operation.OperationBody.Payment(operation))
                 .build()
 
 // Sign it with current account
@@ -107,4 +111,4 @@ transaction.addSignature(account)
 // Submit the transaction
 api.transactions.submit(transaction).execute()
 ```
->__Important notice:__ as for all operations that contains amounts for `PaymentV2` operation amounts are converted from a usual format to the network format using `networkParams.amountToPrecised()` 
+>__Important notice:__ as for all operations that contains amounts for `Payment` operation amounts are converted from a usual format to the network format using `networkParams.amountToPrecised()` 
