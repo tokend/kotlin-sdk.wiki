@@ -47,27 +47,16 @@ val newWalletInfo = signedKeyServer.updateWalletPassword(
 
 ## Recovery
 
-Recovery process is simply a password change, but you have to create an account from the recovery seed and get wallet info in a special way:
+User can recover he's password through a KYC recovery process. To initiate it 
+call `recoverWalletPassword`:
 
 ```kotlin
-// Create account from recovery seed
-val currentAccount = Account.fromSecretSeed(recoverySeed)
+val keyServer = KeyServer(api.wallets)
 
-// Create signed API and KeyStorage instances
-val signedApi = getSignedApi(currentAccount)
-val signedKeyServer = KeyServer(signedApi.wallets)
+val newPassword = getNewPassword()
+val newAccount = Account.random()
 
-// Get recovery wallet info.
-// Use recovery seed as a password and set `isRecovery` flag to true
-val walletInfo = signedKeyServer.getWalletInfo(
-        login = email,
-        password = recoverySeed,
-        isRecovery = true
-)
+keyServer.recoverWalletPassword(email, newPassword, newAccount)
         .execute()
         .get()
-
-// Now you can perform password change as described above
-// using created API and KeyServer instances,
-// obtained wallet info and recovery account.
 ```
