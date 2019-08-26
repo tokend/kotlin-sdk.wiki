@@ -13,7 +13,7 @@ Using wallets API then instantiate the KeyServer and perform wallet creation:
 ```kotlin
 val keyServer = KeyServer(api.wallets)
 try {
-    val (wallet, rootAccount, recoveryAccount) =
+    val (wallet, rootAccount) =
             keyServer.createAndSaveWallet("vasil@tokend.io", "p@ssw0rd".toCharArray())
                     .execute()
                     .get()
