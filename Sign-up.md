@@ -29,7 +29,6 @@ Use `ClientRedirectPayload` to parse verification data from the verification lin
 val payload = ClientRedirectPayload.fromUrl(url)
 
 if (payload != null
-        && payload.isSuccessful
         && payload.type == ClientRedirectType.EMAIL_VERIFICATION) {
     api.wallets.verify(payload).execute()
 }
