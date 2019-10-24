@@ -11,10 +11,11 @@ val api = TokenDApi(ROOT_URL, tfaCallback = getTfaCallback())
 
 Using wallets API then instantiate the KeyServer and perform wallet creation:
 ```kotlin
+val keyValueApi = api.v3.keyValue
 val keyServer = KeyServer(api.wallets)
 try {
     val (wallet, rootAccount) =
-            keyServer.createAndSaveWallet("vasil@tokend.io", "p@ssw0rd".toCharArray())
+            keyServer.createAndSaveWallet("vasil@tokend.io", "p@ssw0rd".toCharArray(), keyValueApi)
                     .execute()
                     .get()
 } catch (e: EmailAlreadyTakenException) {
