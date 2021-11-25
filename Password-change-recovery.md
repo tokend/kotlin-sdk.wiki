@@ -9,7 +9,7 @@ As soon as password change can be performed only during an active session i.e. a
 In order to change password a new wallet must be created and extended with the transaction for account signers update. The easiest way to do this is to use `updateWalletPassword` method of the `KeyServer`:
 
 ```kotlin
-val email = walletInfo.email
+val email = wallet.login
 val newPassword = "123456".toCharArray()
 
 // Get network params for transaction
