@@ -74,4 +74,5 @@ For correct ProGuard minification add following lines to your project's `proguar
 # Wallet
 # Uncomment this if you would like to decode XDRs
 #-keep class org.tokend.wallet.xdr.* { *; }
+#-dontnote org.tokend.wallet.xdr.*
 ```
