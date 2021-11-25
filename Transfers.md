@@ -52,12 +52,7 @@ To submit a transfer you have to send a transaction with [`Payment` operation](h
 
 ```kotlin
 // Get network params for transaction
-val netParams = api
-                .general
-                .getSystemInfo()
-                .execute()
-                .get()
-                .toNetworkParams()
+val netParams = api.v3.info.getInfo().execute().get().toNetworkParams()
 
 // List of user's balance can be obtained 
 // with get account by ID request
@@ -109,6 +104,6 @@ val transaction =
 transaction.addSignature(account)
 
 // Submit the transaction
-api.transactions.submit(transaction).execute()
+api.v3.transactions.submit(transaction, true).execute()
 ```
 >__Important notice:__ as for all operations that contains amounts for `Payment` operation amounts are converted from a usual format to the network format using `networkParams.amountToPrecised()` 
