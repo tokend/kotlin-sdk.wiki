@@ -11,7 +11,7 @@ Then you have to create `KeyStorage` instance based on wallets API and request w
 ```kotlin
 val keyServer = KeyServer(api.wallets)
 try {
-    val walletInfo = keyServer.getWalletInfo(email, password)
+    val wallet = keyServer.getWallet(email, password)
                     .execute()
                     .get()
 } catch (e1: EmailNotVerifiedException) {
@@ -20,8 +20,8 @@ try {
     // Invalid credentials
 }
 ```
-After the wallet info is got you can create `Account` from the secret seed and start working with TokenD using signed API instance:
+After the wallet info is got, you can create `Account` from the secret seed and start working with TokenD using signed API instance:
 ```kotlin
-val account = Account.fromSecretSeed(walletInfo.secretSeed)
+val account = wallet.accounts.first()
 val signedApi = TokenDApi(ROOT_URL, AccountRequestSigner(account), getTfaCallback())
 ```
