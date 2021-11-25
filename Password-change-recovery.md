@@ -13,12 +13,7 @@ val email = wallet.login
 val newPassword = "123456".toCharArray()
 
 // Get network params for transaction
-val netParams = api
-        .general
-        .getSystemInfo()
-        .execute()
-        .get()
-        .toNetworkParams()
+val netParams = api.v3.info.getInfo().execute().get().toNetworkParams()
 
 // Instantiate KeyServer from signed API
 val signedKeyServer = KeyServer(signedApi.wallets)
