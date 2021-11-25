@@ -25,8 +25,8 @@ val signedKeyServer = KeyServer(signedApi.wallets)
 
 // Perform wallet update
 val newWalletInfo = signedKeyServer.updateWalletPassword(
-        // Current wallet info obtained from 'getWalletInfo' method.
-        currentWalletInfo = walletInfo,
+        // Current wallet info obtained from 'getWallet' method.
+        currentWallet = wallet,
         // Current account instantiated from wallet info secret seed.
         currentAccount = account,
         // New account, must be different from the current one.
