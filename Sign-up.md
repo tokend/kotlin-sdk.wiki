@@ -14,7 +14,7 @@ Using wallets API then instantiate the KeyServer and perform wallet creation:
 val keyValueApi = api.v3.keyValue
 val keyServer = KeyServer(api.wallets)
 try {
-    val (wallet, rootAccount) =
+    val (wallet, accounts) =
             keyServer.createAndSaveWallet("vasil@tokend.io", "p@ssw0rd".toCharArray(), keyValueApi)
                     .execute()
                     .get()
