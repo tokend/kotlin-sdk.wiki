@@ -48,34 +48,4 @@ val api = TokenDApi(ROOT_URL, requestSigner, tfaCallback, withLogs = false)
 ```
 
 ## ProGuard rules for Android
-For correct ProGuard minification add following lines to your project's `proguard-rules.pro`:
-```proguard
-# General reflection
--keepattributes Signature, InnerClasses, EnclosingMethod
--keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
--dontwarn javax.annotation.**
--keepclassmembers enum * { *; }
-
-# Retrofit
--dontwarn org.codehaus.**
--keepclassmembers,allowshrinking,allowobfuscation interface * {
-    @retrofit2.http.* <methods>;
-}
-
-# Jackson
--keep class com.fasterxml.** { *; }
--keep @com.fasterxml.jackson.annotation.** class * { *; }
--dontwarn com.fasterxml.jackson.databind.**
-
-# JSONAPI
--keepclassmembers class * { @com.github.jasminb.jsonapi.annotations.Id <fields>; }
--keep class * implements com.github.jasminb.jsonapi.ResourceIdHandler
-
-# Crypto
--dontwarn net.i2p.crypto.eddsa.**
-
-# Wallet
-# Uncomment this if you would like to decode XDRs
-#-keep class org.tokend.wallet.xdr.* { *; }
-#-dontnote org.tokend.wallet.xdr.*
-```
+For correct ProGuard minification, add the related [rules from TokenD Android client](https://github.com/tokend/android-client/blob/master/app/proguard-rules.pro) to your project's `proguard-rules.pro`: 
